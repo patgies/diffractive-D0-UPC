@@ -12,6 +12,11 @@
 : "${FRAG_TYPE:=HymnD}"            # BCFY | KniehlKramer | HymnD
 : "${HYMND_FILE:=input/HymnD/prompt-D0-1-109_0000.dat}"   # central HymnD member
 : "${SCALE_FACTOR:=1.0}"           # fragmentation scale Q = SCALE_FACTOR * m_T
+# MU_R_FACTOR: alpha_s scale mu_R = MU_R_FACTOR * m_T (diffractive), default SCALE_FACTOR.
+# m_T is that of the charm quark, sqrt(pc^2 + m^2) with pc = pD0/z_h.
+if [[ -n "${MU_R_FACTOR:-}" ]]; then export MU_R_FACTOR; fi
+# folder of a scale run: factor_<SCALE_FACTOR>, or factor_<SCALE_FACTOR>_mur_<MU_R_FACTOR> if they differ
+scale_tag() { if [[ -z "${2:-}" || "$2" == "$1" ]]; then echo "factor_$1"; else echo "factor_${1}_mur_${2}"; fi; }
 : "${SCALE_FACTORS:=0.5 2.0}"      # scale factors of run_scale_variation.sh
 
 # Kinematic grid

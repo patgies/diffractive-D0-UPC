@@ -3,6 +3,7 @@
 #include "lhapdf_grid.hpp"
 #include "bcfy_grid.hpp"
 #include "kk_grid.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
@@ -95,11 +96,10 @@ bool setup_parameters(parameters& param, unique_ptr<Interpolator>& d_frag_interp
 
     string hymnD_file = getenv("HYMND_FILE") ? getenv("HYMND_FILE") : "input/HymnD/prompt-D0-1-109_0000.dat";
     const int hymnD_charm_flavor = 4;  // PDG id of charm
-    // Fragmentation scale Q = SCALE_FACTOR * mt0
-    double mt0 = sqrt(pD0*pD0 + param.m2);
-    double frag_scale = env_number("SCALE_FACTOR", 1.0) * mt0;
-    // at least the charm mass
-    if (frag_scale < param.m) frag_scale = param.m;
+    // Fragmentation scale Q = SCALE_FACTOR * m_T of the charm quark, pc = pD0/z_h; at least the charm mass
+    const double scale_factor = env_number("SCALE_FACTOR", 1.0);
+    const double m = param.m, m2 = param.m2;
+    auto frag_scale = [=](double z_h) { return max(m, scale_factor * sqrt(pD0*pD0/(z_h*z_h) + m2)); };
     if (param.frag_type == FragmentationType::HymnD) {
         d_frag_interp = MakeLHAPDFGridInterpolator(hymnD_file, hymnD_charm_flavor, frag_scale);
     } else if (param.frag_type == FragmentationType::BCFY) {
@@ -107,6 +107,8 @@ bool setup_parameters(parameters& param, unique_ptr<Interpolator>& d_frag_interp
     } else {
         d_frag_interp = MakeKniehlKramerInterpolator(frag_scale);
     }
+    // MU_R_FACTOR: renormalization scale factor (default SCALE_FACTOR)
+    param.mu_r_factor = env_number("MU_R_FACTOR", 1.0, "SCALE_FACTOR");
     param.D_frag_interp = d_frag_interp.get();
 
     param.pD0 = pD0;

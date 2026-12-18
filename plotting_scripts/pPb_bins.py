@@ -14,7 +14,7 @@ from matplotlib.ticker import MultipleLocator, ScalarFormatter
 
 
 # Input: run_proton.sh (TARGET=pA).
-from D0 import read_rapidity, proton_prefactor, sum_with_limit, _scale_combos, SCALE_FACTOR_TAGS
+from D0 import read_rapidity, proton_prefactor, sum_with_limit, _scale_combos, scale_run_dir, has_alphas
 
 PROCESS = os.environ.get("PROCESS", "sum")
 PPB_DIR = os.environ.get("PPB_DIR", "../output/pPb/central_values")
@@ -47,6 +47,7 @@ def load_pPb(process, frag, data_dir, mu_r_factor=1.0):
     for filename in sorted(glob.glob(f"{data_dir}/D0_pA_{process}_{frag}*_y*.dat")):
         y = read_rapidity(filename)
         points = {}
+        inc = has_alphas(filename)
         with open(filename) as f:
             for line in f:
                 line = line.strip()
@@ -54,17 +55,21 @@ def load_pPb(process, frag, data_dir, mu_r_factor=1.0):
                     continue
                 pt, raw = line.split()
                 pt, raw = float(pt), float(raw)
-                points[pt] = raw * proton_prefactor(process, pt, mu_r_factor) * (2 * math.pi) * pt
+                points[pt] = raw * proton_prefactor(process, pt, mu_r_factor, inc) * (2 * math.pi) * pt
         results[y] = sorted(points.items())
     return results
 
 
-def get_results(frag, data_dir, mu_r_factor=1.0):
-    """{y: [(pt, cross_section), ...]} for one fragmentation function."""
+def get_results(frag, mu_f=1.0, mu_r=1.0):
+    """{y: [(pt, cross_section), ...]} for one fragmentation function and scale point."""
+    diff_dir = scale_run_dir(f"{PPB_DIR}/{frag}", f"{SCALE_BASE}/{frag}", mu_f, mu_r)
+    excl_dir = scale_run_dir(f"{PPB_DIR}/{frag}", f"{SCALE_BASE}/{frag}", mu_f, mu_r, "exclusive")
+    if diff_dir is None:
+        return {}
     if PROCESS != "sum":
-        return load_pPb(PROCESS, frag, data_dir, mu_r_factor)
-    excl = load_pPb("exclusive", frag, data_dir)
-    diff = load_pPb("diffractive", frag, data_dir, mu_r_factor)
+        return load_pPb(PROCESS, frag, diff_dir if PROCESS == "diffractive" else excl_dir, mu_r)
+    excl = load_pPb("exclusive", frag, excl_dir)
+    diff = load_pPb("diffractive", frag, diff_dir, mu_r)
     return {y: sum_with_limit(dict(excl[y]), dict(diff[y])) for y in excl if y in diff}
 
 
@@ -91,11 +96,11 @@ def bin_averages(results):
 
 def scale_band(frag):
     """Min and max of the bin averages over the 7 scale points. {} if no data."""
-    dirs = {mu_f: f"{PPB_DIR}/{frag}" if tag is None else f"{SCALE_BASE}/{frag}/factor_{tag}"
-            for mu_f, tag in SCALE_FACTOR_TAGS.items()}
-    if not all(os.path.isdir(d) for d in dirs.values()):
+    if not all(os.path.isdir(f"{SCALE_BASE}/{frag}/factor_{f}") for f in (0.5, 2.0)):
         return {}
-    all_values = [bin_averages(get_results(frag, dirs[mu_f], mu_r)) for mu_f, mu_r in _scale_combos()]
+    all_values = [bin_averages(get_results(frag, mu_f, mu_r)) for mu_f, mu_r in _scale_combos()]
+    if not all(all_values):
+        return {}
     keys = set(all_values[0]).intersection(*all_values[1:])
     return {key: (min(v[key] for v in all_values), max(v[key] for v in all_values)) for key in keys}
 
@@ -161,7 +166,7 @@ def draw_panels(averages, bands, outname, ylabel_x=0.034, left=0.015, flux_text=
                     for _, label, color, linestyle in FRAG_SCHEMES]
     if has_band:
         frag_handles.append(Patch(facecolor="0.3", alpha=0.25, edgecolor="none",
-                                  label=r"$\mu_F, \mu_R \in [0.5, 2]\, m_T^D$"))
+                                  label=r"$\mu_F, \mu_R \in [0.5, 2]\, m_T$"))
     if flux_text and not legend_panel:
         axes.flat[0].text(0.95, 0.79, flux_text, transform=axes.flat[0].transAxes, ha="right", va="top", fontsize=30)
     if second_panel_text and not legend_panel:
@@ -190,14 +195,14 @@ def draw_panels(averages, bands, outname, ylabel_x=0.034, left=0.015, flux_text=
 
 
 def main():
-    averages = {frag: bin_averages(get_results(frag, f"{PPB_DIR}/{frag}")) for frag, _, _, _ in FRAG_SCHEMES}
+    averages = {frag: bin_averages(get_results(frag)) for frag, _, _, _ in FRAG_SCHEMES}
     bands = {frag: scale_band(frag) for frag, _, _, _ in FRAG_SCHEMES}
     if not any(averages.values()):
         sys.exit(f"No data found in {PPB_DIR} -- run TARGET=pA ../run_scripts/run_proton.sh first.")
 
     suffix = "" if PROCESS == "sum" else f"_{PROCESS}"
     draw_panels(averages, bands, f"../plots/D0_bins_pPb{suffix}.pdf",
-                second_panel_text=f"{PANEL_PROCESS_LABELS[PROCESS]} p-Pb")
+                second_panel_text=f"{PANEL_PROCESS_LABELS[PROCESS]} p--Pb")
 
 
 if __name__ == "__main__":

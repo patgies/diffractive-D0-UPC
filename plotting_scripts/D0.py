@@ -1,3 +1,4 @@
+import functools
 import glob
 import math
 import os
@@ -78,10 +79,34 @@ SCALE_FACTORS = list(SCALE_FACTOR_TAGS)
 EXPECTED_SCALE_FACTORS = [tag for tag in SCALE_FACTOR_TAGS.values() if tag]
 
 
-def _mu_f_dir(factor):
-    """Folder of the D0_*.dat files for a mu_F factor."""
-    tag = SCALE_FACTOR_TAGS[factor]
-    return CENTRAL_DIR if tag is None else f"{SCALE_DIR}/factor_{tag}"
+def scale_run_dir(central_dir, scale_dir, mu_f, mu_r, process="diffractive"):
+    """Folder of the (mu_F, mu_R) run: factor_<f>/ (mu_R = mu_F) or factor_<f>_mur_<r>/ (run_scale_variation.sh).
+    The exclusive part has no alpha_s, so it does not depend on mu_R. Old runs (mu_F folders only, without
+    alpha_s in the files) use the mu_F folder, and alpha_s(mu_R) is applied in the prefactor. None if missing."""
+    if process == "exclusive":
+        mu_r = mu_f
+    f_dir = central_dir if mu_f == 1.0 else f"{scale_dir}/factor_{mu_f}"
+    if mu_r == mu_f:
+        return f_dir
+    r_dir = f"{scale_dir}/factor_{mu_f}_mur_{mu_r}"
+    if os.path.isdir(r_dir):
+        return r_dir
+    if any(has_alphas(f) for f in glob.glob(f"{f_dir}/**/*.dat", recursive=True)[:1]):
+        print(f"Warning: {r_dir} is missing -- run run_scale_variation.sh.", file=sys.stderr)
+        return None
+    return f_dir
+
+
+@functools.lru_cache(maxsize=None)
+def has_alphas(filename):
+    """True if the file already includes alpha_s(mu_R) (runs with mu_R = MU_R_FACTOR * m_T of the charm quark)."""
+    with open(filename) as f:
+        for line in f:
+            if not line.startswith("#"):
+                return False
+            if "includes alpha_s" in line:
+                return True
+    return False
 
 LINESTYLES = {
     ("diffractive", "BCFY"):          "-",
@@ -141,12 +166,13 @@ def integrate_over_b_d(pairs):
     return simpson(weighted, x=b_d_values)
 
 
-def prefactor(process, pt, mu_r_factor=1.0):
-    """Prefactor, without sigma0 (the b_d integral gives the area). mu_r_factor: alpha_s scale (diffractive only)."""
+def prefactor(process, pt, mu_r_factor=1.0, alphas_in_file=False):
+    """Prefactor, without sigma0 (the b_d integral gives the area). mu_r_factor: alpha_s scale (diffractive only),
+    for old files without alpha_s."""
     if process == "exclusive":
         return alphae * Nc * e_c**2 / (2 * math.pi**2)
     elif process == "diffractive":
-        alphas = alphas_run(mu_r_factor * math.sqrt(pt**2 + mc**2))
+        alphas = 1.0 if alphas_in_file else alphas_run(mu_r_factor * math.sqrt(pt**2 + mc**2))
         return alphas * alphae * e_c**2 * (Nc**2 - 1) / (8 * math.pi**4)
     raise ValueError(f"unknown process {process}")
 
@@ -178,11 +204,11 @@ def nuclear_edge_factor(b_max, sigma0_mb=SIGMA0_MB, nucleus=None):
     return sigma0_mb / 10.0 * _edge_cache[key]   # 1 fm^2 = 10 mb
 
 
-def proton_prefactor(process, pt, mu_r_factor=1.0):
+def proton_prefactor(process, pt, mu_r_factor=1.0, alphas_in_file=False):
     """Prefactor for a proton target (sigma0/2 in mb)."""
     if process == "exclusive":
         return alphae * Nc * e_c**2 * SIGMA0_MB / (2 * math.pi**2)
-    alphas = alphas_run(mu_r_factor * math.sqrt(pt**2 + mc**2))
+    alphas = 1.0 if alphas_in_file else alphas_run(mu_r_factor * math.sqrt(pt**2 + mc**2))
     return alphas * alphae * e_c**2 * (Nc**2 - 1) * SIGMA0_MB / (8 * math.pi**4)
 
 
@@ -202,11 +228,12 @@ def load_proton_edge(process, frag, data_dir, mu_r_factor=1.0):
     results = {}
     for filename in files:
         points = {}
+        inc = has_alphas(filename)
         with open(filename) as f:
             for line in f:
                 if line.strip() and not line.startswith("#"):
                     pt, raw = (float(v) for v in line.split())
-                    points[pt] = raw * proton_prefactor(process, pt, mu_r_factor) * (2 * math.pi) * pt
+                    points[pt] = raw * proton_prefactor(process, pt, mu_r_factor, inc) * (2 * math.pi) * pt
         results[read_rapidity(filename)] = points
     return results
 
@@ -236,7 +263,7 @@ def load_results(process, frag, data_dir=None, mu_r_factor=1.0):
         points = []
         for pt, pairs in sorted(pt_groups.items()):
             b_d_integral = integrate_over_b_d(pairs)
-            cross_section = (2*math.pi) * b_d_integral * prefactor(process, pt, mu_r_factor) \
+            cross_section = (2*math.pi) * b_d_integral * prefactor(process, pt, mu_r_factor, has_alphas(filename)) \
                             * (2*math.pi) * pt * GEVSQR_TO_MB
             if pt in proton_edge.get(y, {}):
                 cross_section += nuclear_edge_factor(max(b_d for b_d, _ in pairs)) * proton_edge[y][pt]
@@ -294,10 +321,12 @@ def sum_with_limit(excl_points, diff_points):
     return sorted(totals)
 
 
-def _summed_results(data_dir, frag="HymnD", mu_r_factor=1.0):
-    """Diffractive+exclusive sum per (y, pt) in one folder. Returns {y: [(pt, total), ...]}, or {}."""
+def _summed_results(data_dir, frag="HymnD", mu_r_factor=1.0, excl_dir=None):
+    """Diffractive+exclusive sum per (y, pt); exclusive from excl_dir if given. Returns {y: [(pt, total), ...]}, or {}."""
+    if data_dir is None:
+        return {}
     diff = load_results("diffractive", frag, data_dir=data_dir, mu_r_factor=mu_r_factor)
-    excl = load_results("exclusive", frag, data_dir=data_dir, mu_r_factor=mu_r_factor)
+    excl = load_results("exclusive", frag, data_dir=excl_dir or data_dir, mu_r_factor=mu_r_factor)
     if not diff and not excl:
         return {}
     return {y: sum_with_limit(dict(excl.get(y, [])), dict(diff.get(y, []))) for y in set(diff) | set(excl)}
@@ -349,7 +378,7 @@ def _scale_envelope(load):
 
     results_by_combo = {}
     for mu_f, mu_r in _scale_combos():
-        results = load(_mu_f_dir(mu_f), mu_r)
+        results = load(mu_f, mu_r)
         if not results:
             return {}
         results_by_combo[(mu_f, mu_r)] = results
@@ -359,12 +388,17 @@ def _scale_envelope(load):
 
 def load_scale_band(process, frag="HymnD"):
     """Scale band of one process."""
-    return _scale_envelope(lambda data_dir, mu_r: load_results(process, frag, data_dir=data_dir, mu_r_factor=mu_r))
+    def load(mu_f, mu_r):
+        data_dir = scale_run_dir(CENTRAL_DIR, SCALE_DIR, mu_f, mu_r, process)
+        return load_results(process, frag, data_dir=data_dir, mu_r_factor=mu_r) if data_dir else {}
+    return _scale_envelope(load)
 
 
 def load_scale_sum_band(frag="HymnD"):
     """Scale band of the sum."""
-    return _scale_envelope(lambda data_dir, mu_r: _summed_results(data_dir, frag, mu_r_factor=mu_r))
+    return _scale_envelope(lambda mu_f, mu_r: _summed_results(
+        scale_run_dir(CENTRAL_DIR, SCALE_DIR, mu_f, mu_r), frag, mu_r_factor=mu_r,
+        excl_dir=scale_run_dir(CENTRAL_DIR, SCALE_DIR, mu_f, mu_r, "exclusive")))
 
 
 def _relative_std(member_band, y):
@@ -410,7 +444,7 @@ def band_label():
                    or glob.glob(f"{OUTPUT_BASE}/{CHANNEL}/bk_band/member_*"))
     if has_members:
         return r"Scale $\oplus$ FF $\oplus$ dipole fit"
-    return r"$\mu_F, \mu_R \in [0.5, 2]\, m_T^D$"
+    return r"$\mu_F, \mu_R \in [0.5, 2]\, m_T$"
 
 
 def load_hymnd_band(process, frag="HymnD"):

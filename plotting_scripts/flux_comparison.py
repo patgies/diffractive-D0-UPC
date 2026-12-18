@@ -137,7 +137,7 @@ if __name__ == "__main__":
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_ylim(YMIN, 2.5e2); ax.set_xlim(1e-4, 0.1)
     ax.set_ylabel(r"$z_\gamma\,F(z_\gamma)$", labelpad=8)
-    ax.text(0.96, 0.96, "Pb-Pb 5.36 TeV" + "\n" + r"$\sigma_{NN} = 90.85$ mb",   # sigma_NN of the Starlight tables
+    ax.text(0.96, 0.96, "Pb--Pb 5.36 TeV" + "\n" + r"$\sigma_{NN} = 90.85$ mb",   # sigma_NN of the Starlight tables
             transform=ax.transAxes, ha="right", va="top", fontsize=22, linespacing=1.4)
     for a in (ax, axr):
         a.tick_params(labelsize=26)

@@ -21,11 +21,12 @@ INCLUSIVE_FACTOR_A = alphae * e_c**2 * Nc / (2 * math.pi) ** 4   # prefactor of 
 PT_MAX_PLOT = 8.0
 # Not shown below PT_MIN_PLOT: the LO inclusive is less accurate than the qqg diffractive there.
 PT_MIN_PLOT = float(os.environ.get("PT_MIN_PLOT", 1.0))
+INCLUSIVE_DIR = os.environ.get("INCLUSIVE_DIR", "../input/inclusiveD0")   # other folder with the same files
 
 
 def load_inclusive_results(frag="HymnD"):
     """Inclusive file, with inclusive-D0-UPC's normalization."""
-    pattern = f"../input/inclusiveD0/D0_incl_{frag}_{CHANNEL}_{NUCLEUS}_y*.dat"
+    pattern = f"{INCLUSIVE_DIR}/D0_incl_{frag}_{CHANNEL}_{NUCLEUS}_y*.dat"
     results = {}
     for filename in sorted(glob.glob(pattern)):
         y = read_rapidity(filename)
@@ -127,7 +128,7 @@ def main():
     y_values = sorted(set(proc_results) & set(incl_results))
     if not y_values:
         sys.exit(f"No overlapping rapidities across {process}/inclusive data for {frag} -- "
-                  f"check {CENTRAL_DIR} and ../input/inclusiveD0/.")
+                  f"check {CENTRAL_DIR} and {INCLUSIVE_DIR}/.")
     y_range = (y_values[0], y_values[-1], len(y_values))
 
     pt_grid = sorted({pt for pt, _ in proc_results[y_values[0]] if PT_MIN_PLOT <= pt <= PT_MAX_PLOT})

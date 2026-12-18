@@ -47,7 +47,7 @@ def main():
     ax_ratio.set_xlabel(r"$z_\gamma$", labelpad=10)
     ax_ratio.set_ylabel(r"ratio to $F_b$", labelpad=10, fontsize=20)
 
-    ax.text(0.95, 0.95, r"Pb-Pb 5.36 TeV" + "\n" + r"$\sigma_{NN} = 92$ mb", transform=ax.transAxes,
+    ax.text(0.95, 0.95, r"Pb--Pb 5.36 TeV" + "\n" + r"$\sigma_{NN} = 92$ mb", transform=ax.transAxes,
             ha="right", va="top", fontsize=22, linespacing=1.4)
     channel_handles = [Line2D([0], [0], color=CHANNEL_COLORS[ch], lw=3, label=ch) for ch in CHANNELS]
     model_handles = [Line2D([0], [0], **PL_STYLE, label=r"$f^{\mathrm{PL}}$"),

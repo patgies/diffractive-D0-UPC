@@ -45,8 +45,10 @@ struct parameters
     double pD0;
     FragmentationType frag_type = FragmentationType::BCFY;
     double z_h_min, z_h_max;
-    // D(z_h) at the fragmentation scale
+    // D(z_h) at the fragmentation scale Q(z_h) = SCALE_FACTOR * m_T of the charm quark
     Interpolator* D_frag_interp = nullptr;
+    // Diffractive: alpha_s(mu_R) inside the integral, mu_R = mu_r_factor * m_T of the charm quark
+    double mu_r_factor = 1.0;
 
     // Diffractive cut k <= k_cut_factor * scale (K_CUT_FACTOR, <= 0: no cut).
     // Scale: pc for the quark DTMD; pc or m_T for the gluon DTMD (K_CUT_SCALE).

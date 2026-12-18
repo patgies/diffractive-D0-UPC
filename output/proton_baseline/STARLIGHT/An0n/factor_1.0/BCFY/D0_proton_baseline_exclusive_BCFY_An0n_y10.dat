@@ -1,50 +1,51 @@
 # proton-target baseline for R_pA (same nuclear photon flux as Pb+Pb, TARGET=AA, flux_model=STARLIGHT)
 # exclusive D0 cross section, proton target, BCFY fragmentation, An0n channel
-# generated      : 2026-10-11 17:22:17 EEST
-# photon flux    : dN/dq+ in the q+ integral (files without this line used dN/domega, sqrt(2) too large)
-# diffractive   : gluon dipole N_g, per d ln(x_po) (files without this line: quark dipole, d x_po)
-# scale_factor   : 1.0 (fragmentation scale Q = SCALE_FACTOR * m_T)
+# generated      : 2026-11-23 05:00:22 EST
+# photon flux    : dN/dq+ in the q+ integral
+# diffractive   : DTMD=both (quark for pc >= 5 GeV), k <= 2 * scale (gluon: mt, quark: pc), per d ln(x_po)
+# scale_factor   : 1.0 (fragmentation scale Q = SCALE_FACTOR * m_T, m_T of the charm quark)
+# mu_r_factor    : 1.0 (diffractive includes alpha_s(mu_R), mu_R = MU_R_FACTOR * m_T)
 # dipole file    : data/proton/mve.dat
 # pD0 sweep      : 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.5 3.0 3.5 4.0 4.5 5.0 5.5 6.0 6.5 7.0 7.5 8.0 8.5 9.0 9.5 10.0 10.5 11.0 11.5 12.0
 # fixed rapidity y : 1.0
 # ============================================================
 # pD0  dsigma_dyd2pD0_raw
-0.2  0.414073
-0.4  0.264924
-0.3  0.33504
-0.5  0.204722
-0.7  0.115391
-0.8  0.0849505
-0.6  0.155211
-0.9  0.0618606
-1.0  0.0448334
-1.2  0.0234434
-1.1  0.0324229
-1.3  0.017003
-1.6  0.00656895
-1.4  0.0123608
-1.7  0.00486031
-1.5  0.00900687
-1.8  0.00369361
-1.9  0.00274741
-2.0  0.00206957
-2.5  0.000504782
-3.0  0.000143271
-3.5  4.45528e-05
-4.0  1.52408e-05
-4.5  5.63491e-06
-5.5  9.44928e-07
-7.0  9.69804e-08
-7.5  4.93716e-08
-5.0  2.25359e-06
-8.0  2.59582e-08
-6.0  4.24899e-07
-6.5  1.99357e-07
-9.0  7.9178e-09
-9.5  4.5443e-09
-8.5  1.42029e-08
-11.0  9.86776e-10
-11.5  6.16431e-10
-12.0  3.92202e-10
-10.0  2.68553e-09
-10.5  1.61423e-09
+0.3  0.347538
+0.2  0.432285
+0.4  0.274114
+0.5  0.211112
+0.6  0.159264
+0.9  0.0628132
+0.7  0.117972
+0.8  0.0863694
+1.0  0.0453482
+1.1  0.032604
+1.2  0.0234991
+1.3  0.0169372
+1.8  0.00359842
+1.7  0.00486751
+1.4  0.0122176
+1.5  0.00890657
+1.6  0.00649778
+2.5  0.000511997
+2.0  0.00200576
+1.9  0.00261445
+3.0  0.000138837
+8.5  1.36544e-08
+3.5  4.30916e-05
+4.0  1.47134e-05
+4.5  5.43585e-06
+5.0  2.15728e-06
+5.5  9.11667e-07
+6.5  1.90811e-07
+7.5  4.75016e-08
+7.0  9.33315e-08
+9.0  7.62028e-09
+10.0  2.57364e-09
+9.5  4.37285e-09
+11.0  9.49987e-10
+11.5  5.93429e-10
+6.0  4.09418e-07
+12.0  3.77301e-10
+8.0  2.51178e-08
+10.5  1.55465e-09

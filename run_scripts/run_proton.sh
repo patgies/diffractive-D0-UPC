@@ -1,6 +1,6 @@
 #!/bin/bash
 # D0 cross section on a proton. TARGET=AA (default): R_pA baseline with the Pb+Pb flux,
-# in output/proton_baseline/<FLUX_MODEL>/<CHANNEL>/factor_<SCALE_FACTOR>/<FRAG>/ (read by D0.py and RpA.py). TARGET=pA: p+Pb at 8.16 TeV, in output/pPb/central_values/<FRAG>/.
+# in output/proton_baseline/<FLUX_MODEL>/<CHANNEL>/factor_<SCALE_FACTOR>[_mur_<MU_R_FACTOR>]/<FRAG>/ (read by D0.py and RpA.py). TARGET=pA: p+Pb at 8.16 TeV, in output/pPb/central_values/<FRAG>/.
 
 # Defaults for p+Pb
 if [[ "${TARGET:-AA}" == "pA" ]]; then
@@ -30,7 +30,7 @@ if [[ "$TARGET" == "pA" ]]; then
 	channel_text=""
 	description="p+Pb UPC (TARGET=pA): lead emits, proton target, 8.16 TeV, Gamma_pA [sigma_NN=${SIGMA_NN} mb], flux_model=${FLUX_MODEL}, no EMD"
 else
-	OUTDIR=${OUTDIR:-$OUTPUT_ROOT/proton_baseline/$FLUX_MODEL/$channel_tag/factor_$SCALE_FACTOR/$FRAG_TYPE}
+	OUTDIR=${OUTDIR:-$OUTPUT_ROOT/proton_baseline/$FLUX_MODEL/$channel_tag/$(scale_tag "$SCALE_FACTOR" "${MU_R_FACTOR:-}")/$FRAG_TYPE}
 	prefix=D0_proton_baseline
 	name_tag="_${channel_tag}"
 	channel_text=", ${channel_tag} channel"
@@ -50,7 +50,8 @@ for proc in $(processes); do
 			echo "# generated      : $(date '+%Y-%m-%d %H:%M:%S %Z')"
 			echo "# photon flux    : dN/dq+ in the q+ integral"
 			echo "# diffractive   : ${diffractive_text}"
-			echo "# scale_factor   : ${SCALE_FACTOR} (fragmentation scale Q = SCALE_FACTOR * m_T)"
+			echo "# scale_factor   : ${SCALE_FACTOR} (fragmentation scale Q = SCALE_FACTOR * m_T, m_T of the charm quark)"
+			echo "# mu_r_factor    : ${MU_R_FACTOR:-$SCALE_FACTOR} (diffractive includes alpha_s(mu_R), mu_R = MU_R_FACTOR * m_T)"
 			echo "# dipole file    : ${DIPOLE_FILE}"
 			echo "# pD0 sweep      : $(echo $PT_VALS)"
 			echo "# fixed rapidity y : ${y}"

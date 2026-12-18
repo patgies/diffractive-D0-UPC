@@ -1,0 +1,51 @@
+# p+Pb UPC (TARGET=pA): lead emits, proton target, 8.16 TeV, Gamma_pA [sigma_NN=99 mb], flux_model=WS, no EMD
+# diffractive D0 cross section, proton target, KniehlKramer fragmentation
+# generated      : 2026-11-20 09:27:49 EST
+# photon flux    : dN/dq+ in the q+ integral
+# diffractive   : DTMD=both (quark for pc >= 5 GeV), k <= 2 * scale (gluon: mt, quark: pc), per d ln(x_po)
+# scale_factor   : 2.0 (fragmentation scale Q = SCALE_FACTOR * m_T, m_T of the charm quark)
+# mu_r_factor    : 1.0 (diffractive includes alpha_s(mu_R), mu_R = MU_R_FACTOR * m_T)
+# dipole file    : data/proton/mve.dat
+# pD0 sweep      : 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.5 3.0 3.5 4.0 4.5 5.0 5.5 6.0 6.5 7.0 7.5 8.0 8.5 9.0 9.5 10.0 10.5 11.0 11.5 12.0
+# fixed rapidity y : -2.5
+# ============================================================
+# pD0  dsigma_dyd2pD0_raw
+0.9  9.05009
+2.0  0.533516
+0.7  16.0099
+0.6  21.3458
+1.6  1.37352
+7.0  0.000664464
+1.0  6.7828
+1.5  1.7795
+0.5  28.4358
+0.2  72.3727
+0.4  38.1797
+0.8  12.0361
+1.4  2.28865
+1.9  0.669233
+1.1  5.15316
+1.2  3.90812
+1.8  0.844542
+1.7  1.07425
+2.5  0.187999
+1.3  2.98516
+0.3  51.7074
+3.5  0.0339649
+9.0  0.000139038
+3.0  0.0755604
+4.5  0.00868331
+10.0  7.05277e-05
+8.5  0.00020108
+5.0  0.00479108
+4.0  0.0165811
+9.5  9.84926e-05
+7.5  0.000437926
+8.0  0.000293856
+10.5  5.10407e-05
+12.0  2.06523e-05
+11.5  2.76789e-05
+6.0  0.00167431
+11.0  3.74272e-05
+5.5  0.00277531
+6.5  0.00104287

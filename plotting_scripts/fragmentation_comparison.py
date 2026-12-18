@@ -42,10 +42,11 @@ CHARM = 4
 BCFY_FILE = "../input/BCFY_EKO/bcfy_eko_0000.dat"
 KK_FILE = "../input/KK_EKO/kk_eko_0000.dat"
 HYMND_SET = "prompt-D0-1-109"
+# scale: m_T of the charm quark, sqrt(pc^2 + m^2), at fixed charm pc
 PANELS = [
-    (MC, r"$\mu_0=m=1.5$ GeV", None),
-    (np.sqrt(3.0**2 + MC**2), r"$\mu=m_T^D={:.2f}$ GeV".format(np.sqrt(3.0**2 + MC**2)), r"$p_{D\perp}=3$ GeV"),
-    (np.sqrt(9.0**2 + MC**2), r"$\mu=m_T^D={:.2f}$ GeV".format(np.sqrt(9.0**2 + MC**2)), r"$p_{D\perp}=9$ GeV"),
+    (lambda z: MC, r"$\mu_0=m=1.5$ GeV", None),
+    (lambda z: np.sqrt(3.0**2 + MC**2), r"$\mu=\sqrt{p_{\perp}^2+m^2}$", r"$p_{\perp}=3$ GeV"),
+    (lambda z: np.sqrt(9.0**2 + MC**2), r"$\mu=\sqrt{p_{\perp}^2+m^2}$", r"$p_{\perp}=9$ GeV"),
 ]
 COLORS = {"BCFY": "#2166ac", "KK": "#1b7837", "HymnD": "#b2182b"}
 
@@ -82,16 +83,17 @@ def read_blocks(filename, flavor=CHARM):
     return blocks
 
 
-def D_at(blocks, Q):
-    """D(z) at Q, linear in Q as in src/lhapdf_grid.cpp."""
-    Q = min(max(Q, blocks[0][1][0]), blocks[-1][1][-1])
-    for x, q, values in blocks:
-        if q[0] <= Q <= q[-1]:
-            hi = max(1, min(np.searchsorted(q, Q), len(q) - 1))
-            t = (Q - q[hi - 1]) / (q[hi] - q[hi - 1])
-            xf = values[:, hi - 1] * (1 - t) + values[:, hi] * t
-            return x, xf / x
-    raise ValueError(f"Q={Q} not in the grid")
+def D_at(blocks, Q_of_z):
+    """D(z) at the scale Q(z), linear in Q as in src/lhapdf_grid.cpp (the blocks share the z grid)."""
+    x = blocks[0][0]
+    d = np.empty(len(x))
+    for i, z in enumerate(x):
+        Q = min(max(Q_of_z(z), blocks[0][1][0]), blocks[-1][1][-1])
+        _, q, values = next(b for b in blocks if b[1][0] <= Q <= b[1][-1])
+        hi = max(1, min(np.searchsorted(q, Q), len(q) - 1))
+        t = (Q - q[hi - 1]) / (q[hi] - q[hi - 1])
+        d[i] = (values[i, hi - 1] * (1 - t) + values[i, hi] * t) / z
+    return x, d
 
 
 def main():
@@ -118,7 +120,7 @@ def main():
             ax.fill_between(z, lo, hi, color=COLORS["HymnD"], alpha=0.25, lw=0)
         ax.plot(z, central, color=COLORS["HymnD"], lw=2, ls="-.")
         text = label if sublabel is None else label + "\n" + sublabel
-        ax.text(0.08, 0.90, text, transform=ax.transAxes, ha="left", va="top", fontsize=21, linespacing=1.65)
+        ax.text(0.08, 0.93, text, transform=ax.transAxes, ha="left", va="top", fontsize=21, linespacing=1.65)
         ax.set_xlim(0, 1)
         ax.set_xlabel(r"$z_h$", labelpad=6)
         ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
@@ -135,7 +137,7 @@ def main():
         if band else Line2D([0], [0], color=COLORS["HymnD"], lw=3, ls="-."),
     ]
     labels = ["BCFY", r"Kniehl \& Kramer", r"HymnD (68\% CL)" if band else "HymnD"]
-    axes[0].legend(handles, labels, loc="upper left", bbox_to_anchor=(0.02, 0.85), fontsize=20, frameon=False)
+    axes[0].legend(handles, labels, loc="upper left", bbox_to_anchor=(0.02, 0.88), fontsize=20, frameon=False)
 
     outname = "../plots/fragmentation_comparison.pdf"
     plt.savefig(outname, bbox_inches="tight")

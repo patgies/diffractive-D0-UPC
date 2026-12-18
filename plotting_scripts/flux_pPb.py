@@ -28,7 +28,7 @@ def main():
     ax.set_ylim(1e-3, 2.5e2); ax.set_xlim(1e-4, 0.3)
     ax.set_xlabel(r"$z_\gamma$", labelpad=6)
     ax.set_ylabel(r"$z_\gamma\,F(z_\gamma)$", labelpad=8)
-    ax.text(0.95, 0.95, "p-Pb 8.16 TeV" + "\n" + r"$\sigma_{NN} = 99$ mb", transform=ax.transAxes,
+    ax.text(0.95, 0.95, "p--Pb 8.16 TeV" + "\n" + r"$\sigma_{NN} = 99$ mb", transform=ax.transAxes,
             ha="right", va="top", fontsize=22, linespacing=1.4)
     for axis in (ax.xaxis, ax.yaxis):
         axis.set_major_locator(LogLocator(base=10.0, numticks=20))

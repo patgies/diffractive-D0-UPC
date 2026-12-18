@@ -23,7 +23,7 @@ make
 ./build/bin/D0 data/proton/mve.dat 3 0 HymnD An0n
 ```
 
-It prints `pD0`, the exclusive and the diffractive cross section (without prefactors).
+It prints `pD0`, the exclusive and the diffractive cross section (without prefactors; the diffractive one includes `alpha_s`).
 
 Other executables: `D0_xpom` (differential in `x_pom`), `charm_fixed_qp` (charm quark at fixed `q+`, no flux), `charm_fixed_qp_xpom`, `scan_flux` (photon flux only) and `saturation_scale`.
 
@@ -58,12 +58,15 @@ In `input/`:
 - `FLUX_MODEL`: `EFF` (default, Eq. (4) of [arXiv:2404.09731](https://arxiv.org/abs/2404.09731)), `STARLIGHT`, `PL`, `WS`
 - `FRAG_TYPE`: `HymnD` (default, [arXiv:2609.10327](https://arxiv.org/abs/2609.10327)), `BCFY` ([hep-ph/9409316](https://arxiv.org/abs/hep-ph/9409316)), `KniehlKramer` ([hep-ph/0607306](https://arxiv.org/abs/hep-ph/0607306))
 - `SCALE_FACTOR`: fragmentation scale `Q = SCALE_FACTOR * mT`
+- `MU_R_FACTOR`: scale of `alpha_s`, `mu_R = MU_R_FACTOR * mT` (default `SCALE_FACTOR`)
+
+`mT` is the transverse mass of the charm quark, `sqrt(pc² + m²)` with `pc = pD0/z_h`, so both scales change inside the `z_h` integral.
 
 More details on the flux and the fragmentation functions are in [notes_photon_flux.pdf](notes_photon_flux.pdf) and [notes_FF.pdf](notes_FF.pdf).
 
 ## Uncertainties
 
-- Scale: `Q` and `mu_R` varied by 0.5 and 2 around `mT` (7-point envelope). `Q` with `run_scale_variation.sh`, `mu_R` in the plotting scripts (only changes the diffractive part).
+- Scale: `Q` and `mu_R` varied by 0.5 and 2 around `mT` (7-point envelope), all with `run_scale_variation.sh`. The runs with `mu_R` different from `Q` only have the diffractive part.
 - HymnD replicas and BK initial condition: `MEMBER_SET=HymnD` or `MEMBER_SET=bk` with `run_members.sh`. `D0.py` and `D0_sum.py` add them in quadrature when they are in `output/`.
 
 ## Normalization

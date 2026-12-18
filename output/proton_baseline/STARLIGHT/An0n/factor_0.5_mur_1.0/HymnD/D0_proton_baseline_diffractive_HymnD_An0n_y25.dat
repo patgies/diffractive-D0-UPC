@@ -1,0 +1,51 @@
+# proton-target baseline for R_pA (same nuclear photon flux as Pb+Pb, TARGET=AA, flux_model=STARLIGHT)
+# diffractive D0 cross section, proton target, HymnD fragmentation, An0n channel
+# generated      : 2026-11-23 09:21:12 EST
+# photon flux    : dN/dq+ in the q+ integral
+# diffractive   : DTMD=both (quark for pc >= 5 GeV), k <= 2 * scale (gluon: mt, quark: pc), per d ln(x_po)
+# scale_factor   : 0.5 (fragmentation scale Q = SCALE_FACTOR * m_T, m_T of the charm quark)
+# mu_r_factor    : 1.0 (diffractive includes alpha_s(mu_R), mu_R = MU_R_FACTOR * m_T)
+# dipole file    : data/proton/mve.dat
+# pD0 sweep      : 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.5 3.0 3.5 4.0 4.5 5.0 5.5 6.0 6.5 7.0 7.5 8.0 8.5 9.0 9.5 10.0 10.5 11.0 11.5 12.0
+# fixed rapidity y : 2.5
+# ============================================================
+# pD0  dsigma_dyd2pD0_raw
+0.4  6.30109
+0.6  3.88036
+0.8  2.30095
+1.3  0.509212
+2.0  0.077986
+2.5  0.022174
+3.5  0.00250276
+4.0  0.000992516
+0.9  1.70168
+1.7  0.17175
+1.8  0.131775
+7.0  1.24557e-05
+6.0  4.43986e-05
+0.2  8.83716
+3.0  0.0069443
+9.5  8.16799e-07
+0.5  4.95788
+0.3  7.50049
+0.7  3.03504
+1.0  1.28077
+1.1  0.964243
+1.2  0.719242
+1.5  0.306449
+1.4  0.40299
+1.6  0.235316
+1.9  0.102634
+5.0  0.000187625
+5.5  8.9014e-05
+6.5  2.34333e-05
+8.5  2.32067e-06
+7.5  6.91165e-06
+12.0  8.94372e-08
+4.5  0.000416976
+8.0  4.0309e-06
+9.0  1.41715e-06
+10.0  5.34009e-07
+10.5  3.36049e-07
+11.0  2.13839e-07
+11.5  1.38919e-07

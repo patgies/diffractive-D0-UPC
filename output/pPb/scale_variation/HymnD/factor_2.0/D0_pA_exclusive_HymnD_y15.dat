@@ -1,50 +1,51 @@
 # p+Pb UPC (TARGET=pA): lead emits, proton target, 8.16 TeV, Gamma_pA [sigma_NN=99 mb], flux_model=WS, no EMD
 # exclusive D0 cross section, proton target, HymnD fragmentation
-# generated      : 2026-10-10 12:00:30 EEST
-# photon flux    : dN/dq+ in the q+ integral (files without this line used dN/domega, sqrt(2) too large)
-# diffractive   : gluon dipole N_g, per d ln(x_po) (files without this line: quark dipole, d x_po)
-# scale_factor   : 2.0 (fragmentation scale Q = SCALE_FACTOR * m_T)
+# generated      : 2026-11-19 19:01:04 EET
+# photon flux    : dN/dq+ in the q+ integral
+# diffractive   : DTMD=both (quark for pc >= 5 GeV), k <= 2 * scale (gluon: mt, quark: pc), per d ln(x_po)
+# scale_factor   : 2.0 (fragmentation scale Q = SCALE_FACTOR * m_T, m_T of the charm quark)
+# mu_r_factor    : 2.0 (diffractive includes alpha_s(mu_R), mu_R = MU_R_FACTOR * m_T)
 # dipole file    : data/proton/mve.dat
 # pD0 sweep      : 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.5 3.0 3.5 4.0 4.5 5.0 5.5 6.0 6.5 7.0 7.5 8.0 8.5 9.0 9.5 10.0 10.5 11.0 11.5 12.0
 # fixed rapidity y : 1.5
 # ============================================================
 # pD0  dsigma_dyd2pD0_raw
-0.2  1.77389
-0.3  1.24495
-0.4  0.874404
-0.6  0.420978
-0.7  0.290893
-0.5  0.608363
-0.8  0.199955
-0.9  0.138359
-1.0  0.0962337
-1.1  0.0671387
-1.2  0.0469777
-1.5  0.0174924
-1.4  0.0238933
-1.3  0.0333468
-1.7  0.00940864
-1.8  0.0070942
-1.6  0.0129374
-1.9  0.00517592
-2.0  0.00405323
-2.5  0.00100409
-3.0  0.000276389
-4.0  3.56635e-05
-6.5  6.07301e-07
-9.0  3.19877e-08
-3.5  9.62284e-05
-4.5  1.3607e-05
-5.0  5.80689e-06
-5.5  2.61934e-06
-6.0  1.2416e-06
-7.0  3.19982e-07
-7.5  1.71833e-07
-8.5  5.47141e-08
-8.0  9.55176e-08
-9.5  1.9168e-08
-10.0  1.19314e-08
-10.5  7.50091e-09
-11.0  4.80656e-09
-11.5  3.09704e-09
-12.0  2.07583e-09
+0.3  1.28666
+0.2  1.85148
+0.5  0.620956
+0.4  0.899117
+0.8  0.20054
+0.6  0.426092
+0.9  0.1371
+0.7  0.291406
+1.0  0.094202
+1.1  0.0664098
+1.6  0.0121917
+1.8  0.00642206
+1.2  0.0465176
+1.5  0.0168282
+1.9  0.00508023
+1.4  0.0236293
+1.7  0.0090601
+1.3  0.0332607
+2.5  0.00102229
+2.0  0.00394691
+3.0  0.000262843
+11.5  2.96328e-09
+3.5  9.12319e-05
+6.5  5.85731e-07
+4.5  1.288e-05
+5.0  5.51487e-06
+4.0  3.28529e-05
+6.0  1.17824e-06
+8.0  9.06322e-08
+8.5  5.16008e-08
+9.5  1.84157e-08
+10.0  1.13084e-08
+7.0  3.04909e-07
+7.5  1.63059e-07
+9.0  3.02246e-08
+10.5  7.07381e-09
+5.5  2.47954e-06
+11.0  4.57023e-09
+12.0  1.97093e-09

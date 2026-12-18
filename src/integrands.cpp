@@ -42,6 +42,16 @@ static double fragmentation(double z_h, parameters* par)
     return D_frag / (z_h * z_h);
 }
 
+// One-loop alpha_s, as in src/alphas_running.py: alpha_s(mZ) = 0.118, Nf = 5 above mb, 4 below
+static double alphas_run(double mu)
+{
+    const double alphas_mZ = 0.118, mZ = 91.2, mb = 4.8;
+    auto b0 = [](int nf) { return (33.0 - 2.0*nf) / (12.0*M_PI); };
+    double inv = (mu >= mb) ? 1.0/alphas_mZ + 2.0*b0(5)*log(mu/mZ)
+                            : 1.0/alphas_mZ + 2.0*b0(5)*log(mb/mZ) + 2.0*b0(4)*log(mu/mb);
+    return 1.0 / inv;
+}
+
 // Charm pc = pD0/z_h and photon q+ in [p+, qpmax] from u_qp in [0, 1]
 struct Kinematics {
     double pc, p2;      // pc, pc^2
@@ -337,7 +347,10 @@ static double diffractive_at_xpo(double r1, double r2, double u_k, double u_qp, 
     double kernel = diffractive_kernel(r1, r2, k, x_po, kin.z, kin.p2, kin.w2, par)
                     * kin.jac_qp * flux * (k * par->log_k_frag);
 
-    return kernel * fragmentation(z_h, par);
+    // alpha_s at mu_R = mu_r_factor * m_T of the charm quark
+    double alphas = alphas_run(par->mu_r_factor * sqrt(kin.p2 + par->m2));
+
+    return kernel * fragmentation(z_h, par) * alphas;
 }
 
 // Diffractive: {r1, r2, u_k, u_qp, b, u_xpo, z_h}
