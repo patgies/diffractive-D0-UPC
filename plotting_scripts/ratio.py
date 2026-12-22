@@ -11,12 +11,15 @@ from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
 from D0 import (
     read_rapidity, read_data_file, group_by_pt, integrate_over_b_d,
     load_results, _summed_results, alphae, e_c, Nc, GEVSQR_TO_MB, NUCLEUS, CHANNEL, CENTRAL_DIR,
+    SIGMA0_MB, A_NUCLEUS, WOODS_SAXON, HBARC,
 )
 
 # (diffractive+exclusive)/inclusive D0 in the (y, pT) plane, FRAG_TYPE (default BCFY).
-# Inclusive: ../input/inclusiveD0/, from inclusive-D0-UPC.
+# Inclusive: ../input/inclusiveD0/, from inclusive-D0-UPC, with the edge of the nucleus as there:
+# A_edge * proton, proton runs in ../input/inclusiveD0/proton_baseline/<FRAG>/. INCLUSIVE_EDGE=0 leaves it out.
 
 INCLUSIVE_FACTOR_A = alphae * e_c**2 * Nc / (2 * math.pi) ** 4   # prefactor of inclusive-D0-UPC
+INCLUSIVE_EDGE = os.environ.get("INCLUSIVE_EDGE", "1") == "1"
 
 PT_MAX_PLOT = 8.0
 # Not shown below PT_MIN_PLOT: the LO inclusive is less accurate than the qqg diffractive there.
@@ -24,13 +27,36 @@ PT_MIN_PLOT = float(os.environ.get("PT_MIN_PLOT", 1.0))
 INCLUSIVE_DIR = os.environ.get("INCLUSIVE_DIR", "../input/inclusiveD0")   # other folder with the same files
 
 
+def nucleons_beyond(b_max):
+    """Nucleons of the Woods-Saxon nucleus at b > b_max [GeV^-1] (inclusive-D0-UPC's A_edge)."""
+    radius, diffuseness = WOODS_SAXON[NUCLEUS]
+    b = np.linspace(0.0, 25.0, 2501)
+    z = np.linspace(-40.0, 40.0, 4001)
+    thickness = np.array([np.trapz(1 / (1 + np.exp((np.sqrt(z**2 + bi**2) - radius) / diffuseness)), z) for bi in b])
+    weight = 2 * math.pi * b * thickness
+    inside = b <= b_max * HBARC
+    return A_NUCLEUS[NUCLEUS] * (1 - np.trapz(weight[inside], b[inside]) / np.trapz(weight, b))
+
+
+def load_inclusive_proton(frag):
+    """Proton runs (pD0, dsigma) of inclusive-D0-UPC, in mb/GeV."""
+    results = {}
+    for filename in sorted(glob.glob(f"{INCLUSIVE_DIR}/proton_baseline/{frag}/D0_proton_baseline_incl_{frag}_{CHANNEL}_y*.dat")):
+        data = np.loadtxt(filename, comments="#", ndmin=2)
+        results[read_rapidity(filename)] = {pt: raw * INCLUSIVE_FACTOR_A * SIGMA0_MB * (2*math.pi) * pt
+                                            for pt, raw in data}
+    return results
+
+
 def load_inclusive_results(frag="HymnD"):
-    """Inclusive file, with inclusive-D0-UPC's normalization."""
+    """Inclusive file, with inclusive-D0-UPC's normalization and edge of the nucleus."""
     pattern = f"{INCLUSIVE_DIR}/D0_incl_{frag}_{CHANNEL}_{NUCLEUS}_y*.dat"
     results = {}
+    b_max = 0.0
     for filename in sorted(glob.glob(pattern)):
         y = read_rapidity(filename)
         b_d_list, pt_list, dsigma_list = read_data_file(filename)
+        b_max = max(b_max, max(b_d_list))
         pt_groups = group_by_pt(b_d_list, pt_list, dsigma_list)
 
         points = []
@@ -41,6 +67,16 @@ def load_inclusive_results(frag="HymnD"):
             points.append((pt, cross_section))
         if points:
             results[y] = points
+
+    if INCLUSIVE_EDGE and results:
+        a_edge = nucleons_beyond(b_max)
+        proton = load_inclusive_proton(frag)
+        for y, points in results.items():
+            missing = [pt for pt, _ in points if pt not in proton.get(y, {})]
+            if missing:
+                sys.exit(f"No inclusive proton result for y = {y:g}, pT = {missing[0]:g} in "
+                         f"{INCLUSIVE_DIR}/proton_baseline/{frag}/ (or INCLUSIVE_EDGE=0).")
+            results[y] = [(pt, value + a_edge * proton[y][pt]) for pt, value in points]
     return results
 
 
